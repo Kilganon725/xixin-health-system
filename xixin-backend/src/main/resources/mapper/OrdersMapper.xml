@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xixin.health.mapper.OrdersMapper">
+    <select id="findOrderRows" resultType="com.xixin.health.dto.OrderQueryRow">
+        select
+            o.orderId,
+            o.orderDate,
+            o.userId,
+            o.hpId,
+            o.smId,
+            o.state,
+            u.realName,
+            u.sex,
+            u.identityCard,
+            u.birthday,
+            u.userType,
+            h.name as hospitalName,
+            h.picture,
+            h.telephone,
+            h.address,
+            h.businessHours,
+            h.deadline,
+            h.rule,
+            h.state as hospitalState,
+            sm.name as setmealName,
+            sm.type as setmealType,
+            sm.price
+        from orders o
+        join users u on o.userId = u.userId
+        join hospital h on o.hpId = h.hpId
+        join setmeal sm on o.smId = sm.smId
+        <where>
+            <if test="orderId != null">and o.orderId = #{orderId}</if>
+            <if test="userId != null and userId != ''">and o.userId = #{userId}</if>
+            <if test="state != null">and o.state = #{state}</if>
+            <if test="keyword != null and keyword != ''">
+                and (u.realName like concat('%', #{keyword}, '%') or u.userId like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+        order by o.orderId desc
+    </select>
+
+    <select id="countByDateRange" resultType="com.xixin.health.dto.AppointmentCount">
+        select orderDate, count(1) as existing
+        from orders
+        where hpId = #{hpId}
+          and state = 1
+          and orderDate between #{start} and #{end}
+        group by orderDate
+    </select>
+</mapper>

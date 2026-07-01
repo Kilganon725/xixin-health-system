@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xixin.health.mapper.SetmealMapper">
+    <select id="findDetailRows" resultType="com.xixin.health.dto.SetmealDetailRow">
+        select
+            sm.smId,
+            sm.name as smName,
+            sm.type as smType,
+            sm.price,
+            ci.ciId,
+            ci.ciName,
+            ci.ciContent,
+            ci.meaning,
+            ci.remarks as ciRemarks,
+            cd.cdId,
+            cd.name as detailName,
+            cd.unit,
+            cd.minrange,
+            cd.maxrange,
+            cd.normalValue,
+            cd.normalValueString,
+            cd.type as detailType,
+            cd.remarks as detailRemarks
+        from setmeal sm
+        left join setmealdetailed sd on sm.smId = sd.smId
+        left join checkitem ci on sd.ciId = ci.ciId
+        left join checkitemdetail cd on ci.ciId = cd.ciId
+        where sm.smId = #{smId}
+        order by sd.sdId, cd.cdId
+    </select>
+</mapper>
